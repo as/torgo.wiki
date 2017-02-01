@@ -1,5 +1,3 @@
-## List
-
 This is a list of programs and their short synopsis
 
 ```
