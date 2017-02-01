@@ -4,7 +4,7 @@ This example shows how to
 1. Read a command line string
 * Understand how a process communicates through a pipe
 * Use the `walk` and `xo` programs
-* Ask those program for help
+* Ask those programs for help
 
 ***
 
