@@ -63,7 +63,7 @@ The next step is to generate a list of all these files along with the correspond
 * Write a batch file or shell script  
 * `select the file from the file list`
 * `run a sha1sum digest on the file contents` 
-* then that past that sha1 digest is pasted alongside the file's name in the file list
+* `paste that sha1 digest alongside the file's name in the file list`
 * repeat this for every file
 
 ***
