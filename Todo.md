@@ -2,5 +2,5 @@
 [.] list programs  
 [.] upload programs  
 [.] install instructions  
-[.] examples
+[.] examples  
 [.] update todo list
