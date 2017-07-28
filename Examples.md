@@ -17,7 +17,7 @@ Imagine the following problem: You need to some set of DLL files on a Windows sy
 
 The solution is immediately presented:
 
-`walk -d -t 1 C:\ | xo -i Prog | walk -f - | xo \.dll\n` 
+`walk -d -t 0 C:\ | xo -i Prog | walk -f - | xo \.dll\n` 
 
 ***
 ### Process Pipes
@@ -27,21 +27,27 @@ Although processes on a command line start from right-to-left, data conveys from
 
 ### walk (1/4)
 
-The `walk -d -t 1 C:\` command is the data source process. Walk traverses a list of files, in this case, the root of the `C:\` drive on the Windows machine. The `-d` flag tells walk to print only directories, while the `-t` flag limits the traversal depth to `1` directory level deep. The result is that walk prints out directories in the root of `C:\` to standard output. The standard output is connected to the first pipe.
+`walk -d -t 1 C:\` | xo -i Prog | walk -f - | xo \.dll\n
+
+Walk traverses a list of files. In the selection above, this list is just one item: the root of the Windows `C:\` drive. Using `walk -d` will print only directories, and `walk -t 0` limits traversal depth to level `0`, the starting level. The result: walk prints dirs in `C:\` to stdout. Stdout is connected to the first pipe, conveying the data to the next process.
 
 ### xo (2/4)
 
-In the `xo -i Prog` command, `xo` is a superset of the UNIX grep or windows findstr programs. It searches for the string `Prog` in the input structure (the `-i` flag makes it do this in a case-insensitive manner). By default, `xo` defines the structure using a regular expression (or regexp) for a line containing one or more characters. This makes `xo` almost identical to line based scanners like grep or findstr. 
+walk -d -t 1 C:\ | `xo -i Prog` | walk -f - | xo \.dll\n
 
-When `xo` finds the substring `Prog`, it prints the entire structure (line) to standard output, which is conveyed to the second pipe.
+As you can infer from the above selection, `xo` is similar to UNIX grep or windows find programs. It searches for the string `Prog` in the input structure. Assume for this example that a structure is just a line of text.
+
+When `xo` finds the substring `Prog`, it prints the entire structure (line) to stdout, which is conveyed to the second pipe.
 
 ### walk (3/4)
 
-The next command is `walk -f -`, the dash at the end of the command tells walk to treat standard input as a list of directories. This gives walk the ability to ascertain which directories to traverse after the process has already started. Walk reads from standard input line by line, and for each line it reads, it treats that line as a named directory to traverse. 
+walk -d -t 1 C:\ | xo -i Prog | `walk -f -` | xo \.dll\n
+
+The dash appended to `walk -f -` makes walk treat stdin as a list of directories to walk, giving you the ability to exclude or include directories matching certain expressions in the walk. When the dash is used as a file name in the file list, walk reads from stdin line by line, and for each line it reads, it treats that line as a named directory to traverse. 
 
 The result so far is that we enumerated three directories in the root of C:\ that were relevant to our interests and then piped them back to `walk` so it could enumerate the contents of those directories for us.
 
-The reader may question why two walks are necessary instead of just one. The answer is that `xo` and `walk` do separate things. The `walk` program traverses directories, so it shouldn't know how to filter directories or strings by a regular expression, and the `xo` program shouldn't know how to traverse a directory, because all it does is filter strings. The author recommends studying the GNU find program, which bundles the two functionalities using a chaotic set of command line flags. Instead of doing such silly things, we use independent programs with one role that communicate the result of their work.
+The reader may question why two walks are necessary instead of just one. The answer is that `xo` and `walk` do separate things. The `walk` program walks directories, it doesn't know how to filter directories by regexp. Xo doesn't know how to traverse a directory: it's just a filter. But the two programs can be combined elegantly to avoid duplication of functionality. I recommend looking at GNU find program for a good bad example, It bundles two functionalities using a chaotic set of command line flags. Instead of doing such silly things, we use independent programs with one role that communicate the result of their work to the next one.
 
 ### xo (4/4)
 
