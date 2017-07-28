@@ -43,7 +43,7 @@ The result so far is that we enumerated three directories in the root of C:\ tha
 
 The reader may question why two walks are necessary instead of just one. The answer is that `xo` and `walk` do separate things. The `walk` program traverses directories, so it shouldn't know how to filter directories or strings by a regular expression, and the `xo` program shouldn't know how to traverse a directory, because all it does is filter strings. The author recommends studying the GNU find program, which bundles the two functionalities using a chaotic set of command line flags. Instead of doing such silly things, we use independent programs with one role that communicate the result of their work.
 
-### xo (3/4)
+### xo (4/4)
 
 The last command is `xo dll\n`, which searches for files ending with a dll suffix. As a result, the final output we see on the terminal is the output that makes it out of the final xo process: the list of DLL files inside the three directories. 
 
